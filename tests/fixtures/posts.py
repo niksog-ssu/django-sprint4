@@ -35,7 +35,8 @@ def future_posts(mixer: Mixer, user: Model):
         for date in range(1, 11)
     )
     return mixer.cycle(N_PER_FIXTURE).blend(
-        "blog.Post", author=user, pub_date=date_later_now
+        "blog.Post", author=user, pub_date=date_later_now,
+        category__is_published=True,
     )
 
 

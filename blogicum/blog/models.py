@@ -1,10 +1,10 @@
 from django.conf import settings
 from django.db import models
 
-from core.models import PublishedAndDateModel
+from core.models import CreatedAtModel, PublishedModel
 
 
-class Category(PublishedAndDateModel):
+class Category(PublishedModel, CreatedAtModel):
     title = models.CharField(
         max_length=256,
         verbose_name='Заголовок'
@@ -25,7 +25,7 @@ class Category(PublishedAndDateModel):
         return self.title
 
 
-class Location(PublishedAndDateModel):
+class Location(PublishedModel, CreatedAtModel):
     name = models.CharField(
         max_length=256,
         verbose_name='Название места'
@@ -39,7 +39,7 @@ class Location(PublishedAndDateModel):
         return self.name
 
 
-class Post(PublishedAndDateModel):
+class Post(PublishedModel, CreatedAtModel):
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -64,8 +64,10 @@ class Post(PublishedAndDateModel):
     )
     category = models.ForeignKey(
         Category,
-        on_delete=models.PROTECT,
+        on_delete=models.SET_NULL,
         verbose_name='Категория',
+        null=True,
+        blank=True,
     )
 
     image = models.ImageField('Фото', upload_to='posts_images/', blank=True)
@@ -78,7 +80,7 @@ class Post(PublishedAndDateModel):
         return self.title
 
 
-class Comment(models.Model):
+class Comment(CreatedAtModel):
     text = models.TextField('Текст комментария')
     post = models.ForeignKey(
         Post,
@@ -91,8 +93,6 @@ class Comment(models.Model):
         on_delete=models.CASCADE,
         verbose_name='Автор',
     )
-    created_at = models.DateTimeField('Добавлено', auto_now_add=True)
-
     class Meta:
         ordering = ('created_at', 'pk')
         verbose_name = 'комментарий'

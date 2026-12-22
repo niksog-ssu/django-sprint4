@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST, require_safe
 
-from .forms import CommentForm, PostCreateForm, PostForm, UserForm
+from .forms import CommentForm, PostForm, UserForm
 from .models import Category, Comment, Post
 
 POSTS_PER_PAGE = 10
@@ -14,9 +14,8 @@ User = get_user_model()
 
 
 def public_posts():
-    return Q(
+    return (Q(category__isnull=True) | Q(category__is_published=True)) & Q(
         is_published=True,
-        category__is_published=True,
         pub_date__lte=timezone.now(),
     )
 
@@ -102,7 +101,7 @@ def post_detail(request, post_id):
 @login_required
 def create_post(request):
     data = request.POST if request.method == 'POST' else None
-    form = PostCreateForm(data, files=request.FILES or None)
+    form = PostForm(data, files=request.FILES or None)
     if form.is_valid():
         post = form.save(commit=False)
         post.author = request.user

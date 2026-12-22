@@ -8,7 +8,8 @@ class PostForm(forms.ModelForm):
     class Meta:
         model = Post
         fields = (
-            'title', 'text', 'pub_date', 'location', 'category', 'image',
+            'is_published', 'title', 'text', 'pub_date', 'location',
+            'category', 'image',
         )
         widgets = {
             'pub_date': forms.DateTimeInput(
@@ -16,11 +17,6 @@ class PostForm(forms.ModelForm):
                 attrs={'type': 'datetime-local', 'step': 1},
             ),
         }
-
-
-class PostCreateForm(PostForm):
-    class Meta(PostForm.Meta):
-        fields = ('is_published', *PostForm.Meta.fields)
 
 
 class CommentForm(forms.ModelForm):
